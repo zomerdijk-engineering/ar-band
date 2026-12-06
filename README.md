@@ -7,7 +7,7 @@ telefoon op ware grootte in je kamer zet. Pagina met `#band` opent de demoband.
   (Android: Chrome; iPhone: Safari. Knop "Zet in je kamer".)
 * `zcc-r-2-1000.usdz` en `band.usdz` kun je op een iPhone ook los openen: tikken, dan tabblad AR.
 
-Maten ter illustratie, geen ZE-module: om te bekijken, niet om te meten.
+De demoband heeft maten ter illustratie en is geen ZE-module. Alles is om te bekijken, niet om te meten.
 
 ZCC-R-2-1000 is openbaar met akkoord van Rob (6-12-2026). De modellen komen uit
 `tools/ar_poc/maak_ze_ar.py` en `tools/ar_poc/maak_band_ar.py` in de repo `lijnontwerp`.
