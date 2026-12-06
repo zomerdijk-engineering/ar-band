@@ -3,20 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transportband in AR</title>
+<title>ZE-transport in AR</title>
 <style>
 /* VOICE: kort en zakelijk, een werkplaats-demo
    IDEA: een machine op een lege vloer, klaar om neer te zetten
    PICTURE: het 3D-model zelf, schermvullend
    COLOUR and TYPE: wit vlak, donkerblauw, systeemlettertype
-   LAYOUT: titel boven, model, één grote AR-knop onderin */
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#101418);--ink:light-dark(#15202b,#e8edf2);--sub:light-dark(#55606b,#9aa6b2);--acc:#1f5b8f}
+   LAYOUT: titel en keuze boven, model, één grote AR-knop onderin */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#101418);--ink:light-dark(#15202b,#e8edf2);--sub:light-dark(#55606b,#9aa6b2);--acc:#1f5b8f;--rand:light-dark(#c9d0d8,#2c3640)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
 header{padding:16px max(5vw,16px) 4px}
 h1{font-size:clamp(24px,5vw,34px);line-height:1.1;margin:0 0 4px}
 header p{margin:0;color:var(--sub);max-width:60ch}
+.keuze{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.keuze button{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--rand);background:transparent;color:var(--ink);font:500 15px/1 inherit;cursor:pointer}
+.keuze button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.keuze button:focus-visible,#ar:focus-visible{outline:3px solid #8fc1ff;outline-offset:2px}
 model-viewer{flex:1;width:100%;min-height:360px;--poster-color:transparent}
 #ar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);border:0;border-radius:999px;background:var(--acc);color:#fff;font:600 17px/1 inherit;padding:16px 26px;min-height:52px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 #geen-ar{position:absolute;left:16px;right:16px;bottom:16px;margin:0;padding:12px 14px;border-radius:10px;background:light-dark(#fff,#1b232b);color:var(--sub);font-size:14px;text-align:center}
@@ -27,21 +32,49 @@ footer{padding:10px max(5vw,16px) 16px;color:var(--sub);font-size:13px}
 </head>
 <body>
 <header>
-  <h1>Transportband, 1 meter</h1>
+  <h1 id="titel">ZCC-R-2-1000, Zomerdijk Chain Conveyor</h1>
   <p>Op je telefoon zet je hem op ware grootte op de vloer met de knop onderin. Verplaatsen: sleep met één vinger aan de blauwe vloerplaat. Draaien: twee vingers.</p>
+  <div class="keuze" role="group" aria-label="Model">
+    <button type="button" id="k-zcc" aria-pressed="true">ZCC-R-2-1000</button>
+    <button type="button" id="k-band" aria-pressed="false">Demoband 1 m</button>
+  </div>
 </header>
-<model-viewer id="mv" src="band.glb?v=3" ios-src="band.usdz?v=3" alt="Transportband van 1 meter met aandrijving en keerkant"
+<model-viewer id="mv" src="zcc-r-2-1000.glb?v=1" ios-src="zcc-r-2-1000.usdz?v=1" alt="ZCC-R-2-1000, kettingtransport van Zomerdijk Engineering"
   ar ar-modes="scene-viewer webxr quick-look" ar-scale="fixed" ar-placement="floor"
-  camera-controls touch-action="pan-y" camera-orbit="35deg 70deg 2.6m" shadow-intensity="1" exposure="1.05">
+  camera-controls touch-action="pan-y" camera-orbit="35deg 60deg 2.4m" shadow-intensity="1" exposure="1.05">
   <div id="voortgang" slot="progress-bar"></div>
   <button id="ar" slot="ar-button">Zet in je kamer</button>
   <p id="geen-ar">AR werkt op een telefoon of tablet. Open deze pagina daar.</p>
 </model-viewer>
-<footer id="maten">Band 1000 mm lang (met aandrijving 1040 mm), bandbreedte 400 mm, bovenkant band 850 mm. Maten ter illustratie: om te bekijken, niet om te meten.</footer>
+<footer id="maten"></footer>
 <script>
 {
+  const MODELLEN = {
+    zcc: {
+      titel: 'ZCC-R-2-1000, Zomerdijk Chain Conveyor',
+      src: 'zcc-r-2-1000.glb?v=1', ios: 'zcc-r-2-1000.usdz?v=1', orbit: '35deg 60deg 2.4m',
+      alt: 'ZCC-R-2-1000, kettingtransport van Zomerdijk Engineering',
+      maten: 'ZCC-R-2-1000: 1000 mm lang, 1158 mm breed, 333 mm hoog, zonder onderstel en aandrijving. Uit het ZE-CAD-model, vereenvoudigd. Om te bekijken, niet om te meten.'
+    },
+    band: {
+      titel: 'Demoband, 1 meter',
+      src: 'band.glb?v=3', ios: 'band.usdz?v=3', orbit: '35deg 70deg 2.6m',
+      alt: 'Transportband van 1 meter met aandrijving en keerkant',
+      maten: 'Demoband: 1000 mm lang (met aandrijving 1040 mm), bandbreedte 400 mm, bovenkant band 850 mm. Maten ter illustratie, geen ZE-module.'
+    }
+  };
   const mv = document.getElementById('mv');
   const geen = document.getElementById('geen-ar');
+  const kies = (id) => {
+    const m = MODELLEN[id] || MODELLEN.zcc;
+    mv.src = m.src; mv.iosSrc = m.ios; mv.alt = m.alt; mv.cameraOrbit = m.orbit;
+    document.getElementById('titel').textContent = m.titel;
+    document.getElementById('maten').textContent = m.maten;
+    for (const k of Object.keys(MODELLEN)) document.getElementById('k-' + k).setAttribute('aria-pressed', String(k === id));
+  };
+  document.getElementById('k-zcc').addEventListener('click', () => { history.replaceState(null, '', '#zcc'); kies('zcc'); });
+  document.getElementById('k-band').addEventListener('click', () => { history.replaceState(null, '', '#band'); kies('band'); });
+  kies(location.hash === '#band' ? 'band' : 'zcc');
   mv.addEventListener('progress', (e) => { const b = document.getElementById('voortgang'); b.style.width = (e.detail.totalProgress * 100) + '%'; b.style.opacity = e.detail.totalProgress >= 1 ? 0 : 1; });
   mv.addEventListener('load', () => {
     if (mv.canActivateAR) geen.remove();
