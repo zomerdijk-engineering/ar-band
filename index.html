@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transportband in AR</title>
+<style>
+/* VOICE: kort en zakelijk, een werkplaats-demo
+   IDEA: een machine op een lege vloer, klaar om neer te zetten
+   PICTURE: het 3D-model zelf, schermvullend
+   COLOUR and TYPE: wit vlak, donkerblauw, systeemlettertype
+   LAYOUT: titel boven, model, één grote AR-knop onderin */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#101418);--ink:light-dark(#15202b,#e8edf2);--sub:light-dark(#55606b,#9aa6b2);--acc:#1f5b8f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+header{padding:16px max(5vw,16px) 4px}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.1;margin:0 0 4px}
+header p{margin:0;color:var(--sub);max-width:60ch}
+model-viewer{flex:1;width:100%;min-height:360px;--poster-color:transparent}
+#ar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);border:0;border-radius:999px;background:var(--acc);color:#fff;font:600 17px/1 inherit;padding:16px 26px;min-height:52px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#geen-ar{position:absolute;left:16px;right:16px;bottom:16px;margin:0;padding:12px 14px;border-radius:10px;background:light-dark(#fff,#1b232b);color:var(--sub);font-size:14px;text-align:center}
+#voortgang{position:absolute;left:0;top:0;height:3px;background:var(--acc);width:0;transition:width .2s}
+footer{padding:10px max(5vw,16px) 16px;color:var(--sub);font-size:13px}
+</style>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>Transportband, 1 meter</h1>
+  <p>Draai het model met je vinger. Op je telefoon zet je hem op ware grootte op de vloer met de knop onderin.</p>
+</header>
+<model-viewer id="mv" src="band.glb" ios-src="band.usdz" alt="Transportband van 1 meter met aandrijving en keerkant"
+  ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
+  camera-controls touch-action="pan-y" camera-orbit="35deg 70deg 2.6m" shadow-intensity="1" exposure="1.05">
+  <div id="voortgang" slot="progress-bar"></div>
+  <button id="ar" slot="ar-button">Zet in je kamer</button>
+  <p id="geen-ar">AR werkt op een telefoon of tablet. Open deze pagina daar.</p>
+</model-viewer>
+<footer id="maten">Band 1000 mm lang (met aandrijving 1040 mm), bandbreedte 400 mm, bovenkant band 850 mm. Maten ter illustratie: om te bekijken, niet om te meten.</footer>
+<script>
+{
+  const mv = document.getElementById('mv');
+  const geen = document.getElementById('geen-ar');
+  mv.addEventListener('progress', (e) => { const b = document.getElementById('voortgang'); b.style.width = (e.detail.totalProgress * 100) + '%'; b.style.opacity = e.detail.totalProgress >= 1 ? 0 : 1; });
+  mv.addEventListener('load', () => {
+    if (mv.canActivateAR) geen.remove();
+    const d = mv.getDimensions();
+    document.body.dataset.maten = [d.x, d.y, d.z].map((v) => v.toFixed(3)).join(' x ');
+  });
+  mv.addEventListener('ar-status', (e) => {
+    if (e.detail.status === 'failed') geen.textContent = 'AR starten lukte niet op dit toestel.';
+  });
+}
+</script>
+</body>
+</html>
